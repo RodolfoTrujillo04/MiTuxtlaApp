@@ -7,4 +7,5 @@ struct Lugar: Identifiable {
     let imagen: String
     let estrellas: Int
     let categoria: String
+    let mapa: String
 }

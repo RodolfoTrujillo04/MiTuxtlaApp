@@ -37,7 +37,8 @@ class LugaresViewModel: ObservableObject {
                     descripcion: data["descripcion"] as? String ?? "",
                     imagen: data["imagen"] as? String ?? "",
                     estrellas: data["estrellas"] as? Int ?? 0,
-                    categoria: data["categoria"] as? String ?? ""
+                    categoria: data["categoria"] as? String ?? "",
+                    mapa: data["mapa"] as? String ?? ""
                 )
             }
         }

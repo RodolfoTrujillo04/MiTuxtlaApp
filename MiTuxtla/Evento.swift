@@ -7,4 +7,6 @@ struct Evento: Identifiable {
     let imagen: String
     let fecha: String
     let lugar: String
+    let fechaInicio: Date
+    let fechaFin: Date
 }

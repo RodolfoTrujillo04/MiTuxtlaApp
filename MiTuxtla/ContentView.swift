@@ -445,7 +445,7 @@ struct ContentView: View {
                         // Login correcto
                         mensaje = ""
                         print("Sesión iniciada ✅")
-
+                        UserDefaults.standard.set(true, forKey: "estaLogeado")
                         irTerceraVista = true
                     }
 
@@ -593,34 +593,13 @@ struct ContentView: View {
         }
     }
     
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-
-
 }
  
 struct Principal: View {
     
     @State private var selectedTab = 0
     @Environment(\.dismiss) var dismiss
+    @AppStorage("estaLogeado") var estaLogeado = true
     
     init() {
         let appearance = UITabBarAppearance()
@@ -687,7 +666,7 @@ struct Principal: View {
     func cerrarSesion() {
         do {
             try Auth.auth().signOut()
-            dismiss()
+            estaLogeado = false
         } catch {
             print("Error al cerrar sesión: \(error.localizedDescription)")
             selectedTab = 0
@@ -726,228 +705,121 @@ struct InicioPrincipal: View {
     }
     
     var body: some View {
+        contenidoPrincipal
+    }
+    
+    var contenidoPrincipal: some View {
         ScrollView {
             VStack(spacing: 0) {
-                
-                ZStack {
-                    Color(red: 0.18, green: 0.45, blue: 0.25)
-                        .ignoresSafeArea()
-                    
-                    Circle()
-                        .fill(Color.white.opacity(0.08))
-                        .frame(width: 250, height: 250)
-                        .offset(x: 120, y: -80)
-                    
-                    Circle()
-                        .fill(Color.white.opacity(0.06))
-                        .frame(width: 300, height: 300)
-                        .offset(x: -150, y: 150)
-                    
-                    VStack(alignment: .leading, spacing: 16) {
-                        
-                        HStack(alignment: .top) {
-                            
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("TUXTLA GUTIÉRREZ")
-                                    .font(.caption)
-                                    .fontWeight(.medium)
-                                    .foregroundStyle(.white.opacity(0.8))
-                                
-                                Text("Descubre")
-                                    .font(.system(size: 36))
-                                    .fontWeight(.bold)
-                                    .foregroundStyle(.white)
-                                
-                                Text("tu ciudad")
-                                    .font(.system(size: 36))
-                                    .fontWeight(.bold)
-                                    .foregroundStyle(.white)
-                                
-                                Text("Guía turística y cultural")
-                                    .font(.subheadline)
-                                    .foregroundStyle(.white.opacity(0.85))
-                            }
-                            
-                            Spacer()
-                            
-                            VStack(spacing: 10) {
-                                
-                                Image("logo")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 170, height: 170)
-                                    .offset(y: -15)
-                            }
-                        }
-                        
-                        HStack(spacing: 10) {
-                            Image(systemName: "magnifyingglass")
-                                .foregroundStyle(.gray)
-                            
-                            TextField("Buscar lugares, rutas ...", text: $searchText)
-                                .font(.subheadline)
-                        }
-                        .padding()
-                        .background(Color.white.opacity(0.9))
-                        .cornerRadius(25)
-                    }
-                    .padding()
-                }
-                .frame(height: 300)
-                
-                HStack(spacing: 10) {
-                    filterButton("Todo", color: .green)
-                    filterButton("Museos", color: .yellow)
-                    filterButton("Miradores", color: .red)
-                    filterButton("Parques", color: .blue)
-                }
-                .padding()
-                
-                Text("Destacados")
-                    .font(.title2)
-                    .fontWeight(.bold)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal)
-                
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 15) {
-                        ForEach(lugaresFiltrados) { lugar in
-                            VStack(alignment: .leading, spacing: 8) {
-                                
-                                ZStack(alignment: .topTrailing) {
-                                    NavigationLink(destination: DetalleLugar(lugar: lugar)) {
-                                        AsyncImage(url: URL(string: lugar.imagen)) { image in
-                                            image
-                                                .resizable()
-                                                .scaledToFill()
-                                        } placeholder: {
-                                            ProgressView()
-                                        }
-                                        .frame(width: 140, height: 100)
-                                        .clipped()
-                                        .cornerRadius(15)
-                                    }
-                                    .buttonStyle(.plain)
-                                    
-                                    Button(action: {
-                                        favoritosVM.cambiarFavorito(lugar: lugar)
-                                    }) {
-                                        Image(systemName: favoritosVM.esFavorito(lugar) ? "heart.fill" : "heart")
-                                            .foregroundColor(.red)
-                                            .padding(8)
-                                            .background(Color.white.opacity(0.9))
-                                            .clipShape(Circle())
-                                    }
-                                    .padding(6)
-                                }
-                                
-                                NavigationLink(destination: DetalleLugar(lugar: lugar)) {
-                                    VStack(alignment: .leading, spacing: 8) {
-                                        Text(lugar.nombre)
-                                            .font(.headline)
-                                            .foregroundColor(.black)
-                                            .lineLimit(1)
-                                        
-                                        HStack(spacing: 2) {
-                                            ForEach(0..<lugar.estrellas, id: \.self) { _ in
-                                                Image(systemName: "star.fill")
-                                                    .foregroundColor(.yellow)
-                                                    .font(.caption)
-                                            }
-                                        }
-                                        
-                                        Text(lugar.descripcion)
-                                            .font(.caption)
-                                            .foregroundColor(.gray)
-                                            .lineLimit(2)
-                                    }
-                                }
-                                .buttonStyle(.plain)
-                            }
-                            .padding()
-                            .background(Color.white)
-                            .cornerRadius(20)
-                            .shadow(color: .black.opacity(0.1), radius: 4)
-                            .frame(width: 170)
-                        }
-                    }
-                    .padding(.horizontal)
-                }
-                .frame(height: 260)
-                
-                Text("Próximos eventos")
-                    .font(.title2)
-                    .fontWeight(.bold)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal)
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 15) {
-                        ForEach(eventosVM.eventos) { evento in
-                            
-                            NavigationLink(destination: DetalleEvento(evento: evento)) {
-                                
-                                VStack(alignment: .leading, spacing: 8) {
-                                    
-                                    AsyncImage(url: URL(string: evento.imagen)) { image in
-                                        image
-                                            .resizable()
-                                            .scaledToFill()
-                                    } placeholder: {
-                                        ProgressView()
-                                    }
-                                    .frame(width: 220, height: 120)
-                                    .clipped()
-                                    .cornerRadius(15)
-                                    
-                                    Text(evento.titulo)
-                                        .font(.headline)
-                                        .foregroundColor(.black)
-                                        .lineLimit(1)
-                                    
-                                    HStack {
-                                        Image(systemName: "calendar")
-                                            .foregroundColor(.orange)
-                                        
-                                        Text(evento.fecha)
-                                            .font(.caption)
-                                            .foregroundColor(.gray)
-                                    }
-                                    
-                                    HStack {
-                                        Image(systemName: "mappin.and.ellipse")
-                                            .foregroundColor(.red)
-                                        
-                                        Text(evento.lugar)
-                                            .font(.caption)
-                                            .foregroundColor(.gray)
-                                            .lineLimit(1)
-                                    }
-                                    
-                                    Text(evento.descripcion)
-                                        .font(.caption)
-                                        .foregroundColor(.gray)
-                                        .lineLimit(2)
-                                }
-                                .padding()
-                                .background(Color.white)
-                                .cornerRadius(20)
-                                .shadow(color: .black.opacity(0.1), radius: 4)
-                                .frame(width: 250)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.horizontal)
-                }
-                .frame(height: 260)
-                .padding(.bottom, 20)
+                headerView
+                filtrosView
+                destacadosView
+                EventosSection(eventosVM: eventosVM)
             }
         }
         .onAppear {
             vm.obtenerLugares()
             favoritosVM.obtenerFavoritos()
             eventosVM.obtenerEventos()
+        }
+        .onAppear {
+            vm.obtenerLugares()
+            favoritosVM.obtenerFavoritos()
+            eventosVM.obtenerEventos()
+        }
+        .alert("Aviso de evento", isPresented: $eventosVM.mostrarAlertaEvento) {
+            Button("Entendido") {
+                eventosVM.mostrarAlertaEvento = false
+            }
+        } message: {
+            Text(eventosVM.mensajeAlertaEvento)
+        }
+    }
+    
+    var headerView: some View {
+        ZStack {
+            Color(red: 0.18, green: 0.45, blue: 0.25)
+                .ignoresSafeArea()
+            
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("TUXTLA GUTIÉRREZ")
+                            .font(.caption)
+                            .fontWeight(.medium)
+                            .foregroundStyle(.white.opacity(0.8))
+                        
+                        Text("Descubre")
+                            .font(.system(size: 36))
+                            .fontWeight(.bold)
+                            .foregroundStyle(.white)
+                        
+                        Text("tu ciudad")
+                            .font(.system(size: 36))
+                            .fontWeight(.bold)
+                            .foregroundStyle(.white)
+                        
+                        Text("Guía turística y cultural")
+                            .font(.subheadline)
+                            .foregroundStyle(.white.opacity(0.85))
+                    }
+                    
+                    Spacer()
+                    
+                    Image("logo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 170, height: 170)
+                        .offset(y: -15)
+                }
+                
+                HStack(spacing: 10) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(.gray)
+                    
+                    TextField("Buscar lugares, rutas ...", text: $searchText)
+                        .font(.subheadline)
+                }
+                .padding()
+                .background(Color.white.opacity(0.9))
+                .cornerRadius(25)
+            }
+            .padding()
+        }
+        .frame(height: 300)
+    }
+    
+    var filtrosView: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                filterButton("Todo", color: .green)
+                filterButton("Museos", color: .yellow)
+                filterButton("Miradores", color: .red)
+                filterButton("Parques", color: .black)
+                filterButton("Mercados/Plazas", color: .brown)
+                filterButton("Teatros", color: .cyan)
+            }
+            .padding(.horizontal)
+        }
+        .padding(.vertical, 10)
+    }
+    
+    var destacadosView: some View {
+        VStack(alignment: .leading) {
+            Text("Destacados")
+                .font(.title2)
+                .fontWeight(.bold)
+                .padding(.horizontal)
+            
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 15) {
+                    ForEach(lugaresFiltrados) { lugar in
+                        LugarCard(lugar: lugar, favoritosVM: favoritosVM)
+                    }
+                }
+                .padding(.horizontal)
+            }
+            .frame(height: 260)
         }
     }
     
@@ -960,6 +832,7 @@ struct InicioPrincipal: View {
             Text(title)
                 .font(.subheadline)
                 .fontWeight(.medium)
+                .lineLimit(1)
         }
         .foregroundStyle(selectedFilter == title ? .white : .black)
         .padding(.horizontal, 8)
@@ -976,6 +849,150 @@ struct InicioPrincipal: View {
         )
         .onTapGesture {
             selectedFilter = title
+        }
+    }
+}
+
+struct LugarCard: View {
+    
+    let lugar: Lugar
+    @ObservedObject var favoritosVM: FavoritosViewModel
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            
+            ZStack(alignment: .topTrailing) {
+                NavigationLink(destination: DetalleLugar(lugar: lugar)) {
+                    AsyncImage(url: URL(string: lugar.imagen)) { image in
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    } placeholder: {
+                        ProgressView()
+                    }
+                    .frame(width: 140, height: 112)
+                    .background(Color.gray.opacity(0.08))
+                    .cornerRadius(15)
+                }
+                .buttonStyle(.plain)
+                
+                Button(action: {
+                    favoritosVM.cambiarFavorito(lugar: lugar)
+                }) {
+                    Image(systemName: favoritosVM.esFavorito(lugar) ? "heart.fill" : "heart")
+                        .foregroundColor(.red)
+                        .padding(8)
+                        .background(Color.white.opacity(0.9))
+                        .clipShape(Circle())
+                }
+                .padding(6)
+            }
+            
+            NavigationLink(destination: DetalleLugar(lugar: lugar)) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(lugar.nombre)
+                        .font(.headline)
+                        .foregroundColor(.black)
+                        .lineLimit(1)
+                    
+                    HStack(spacing: 2) {
+                        ForEach(0..<lugar.estrellas, id: \.self) { _ in
+                            Image(systemName: "star.fill")
+                                .foregroundColor(.yellow)
+                                .font(.caption)
+                        }
+                    }
+                    
+                    Text(lugar.descripcion)
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                        .lineLimit(2)
+                }
+            }
+            .buttonStyle(.plain)
+        }
+        .padding()
+        .background(Color.white)
+        .cornerRadius(20)
+        .shadow(color: .black.opacity(0.1), radius: 4)
+        .frame(width: 170)
+    }
+}
+
+struct EventosSection: View {
+    
+    @ObservedObject var eventosVM: EventosViewModel
+    
+    var body: some View {
+        VStack(alignment: .leading) {
+            
+            Text("Próximos eventos")
+                .font(.title2)
+                .fontWeight(.bold)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal)
+            
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 15) {
+                    ForEach(eventosVM.eventos) { evento in
+                        
+                        NavigationLink(destination: DetalleEvento(evento: evento)) {
+                            
+                            VStack(alignment: .leading, spacing: 8) {
+                                
+                                AsyncImage(url: URL(string: evento.imagen)) { image in
+                                    image
+                                        .resizable()
+                                        .scaledToFill()
+                                } placeholder: {
+                                    ProgressView()
+                                }
+                                .frame(width: 220, height: 150)
+                                .background(Color.gray.opacity(0.08))
+                                .cornerRadius(15)
+                                
+                                Text(evento.titulo)
+                                    .font(.headline)
+                                    .foregroundColor(.black)
+                                    .lineLimit(1)
+                                
+                                HStack {
+                                    Image(systemName: "calendar")
+                                        .foregroundColor(.orange)
+                                    
+                                    Text(evento.fecha)
+                                        .font(.caption)
+                                        .foregroundColor(.gray)
+                                }
+                                
+                                HStack {
+                                    Image(systemName: "mappin.and.ellipse")
+                                        .foregroundColor(.red)
+                                    
+                                    Text(evento.lugar)
+                                        .font(.caption)
+                                        .foregroundColor(.gray)
+                                        .lineLimit(1)
+                                }
+                                
+                                Text(evento.descripcion)
+                                    .font(.caption)
+                                    .foregroundColor(.gray)
+                                    .lineLimit(2)
+                            }
+                            .padding()
+                            .background(Color.white)
+                            .cornerRadius(20)
+                            .shadow(color: .black.opacity(0.1), radius: 4)
+                            .frame(width: 250)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal)
+            }
+            .frame(height: 340)
+            .padding(.bottom, 20)
         }
     }
 }
@@ -1095,14 +1112,19 @@ struct FavoritosView: View {
 }
 
 
+import SwiftUI
+
+import SwiftUI
+
 struct DetalleLugar: View {
     
     let lugar: Lugar
+    @Environment(\.dismiss) var dismiss
     
     var body: some View {
         ZStack {
             
-            // Fondo
+            // Fondo principal
             Color(red: 0.18, green: 0.45, blue: 0.25)
                 .ignoresSafeArea()
             
@@ -1113,24 +1135,24 @@ struct DetalleLugar: View {
                     AsyncImage(url: URL(string: lugar.imagen)) { image in
                         image
                             .resizable()
-                            .scaledToFill()
+                            .scaledToFit()
                     } placeholder: {
                         ProgressView()
                     }
-                    .frame(height: 280)
-                    .clipped()
+                    .aspectRatio(1024 / 823, contentMode: .fit)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.white.opacity(0.15))
                     .cornerRadius(25)
                     .padding()
                     
-                    // Card de info
+                    // Card información
                     VStack(alignment: .leading, spacing: 15) {
                         
-                        // Nombre
                         Text(lugar.nombre)
                             .font(.largeTitle)
                             .fontWeight(.bold)
+                            .foregroundColor(.black)
                         
-                        // Estrellas
                         HStack {
                             ForEach(0..<lugar.estrellas, id: \.self) { _ in
                                 Image(systemName: "star.fill")
@@ -1138,7 +1160,6 @@ struct DetalleLugar: View {
                             }
                         }
                         
-                        // Categoría
                         Text(lugar.categoria)
                             .font(.headline)
                             .foregroundColor(
@@ -1149,18 +1170,14 @@ struct DetalleLugar: View {
                                 )
                             )
                         
-                        // Descripción
                         Text(lugar.descripcion)
                             .font(.body)
                             .foregroundColor(.gray)
                         
-                        // Botón Google Maps
                         Button(action: {
-                            
                             if let url = URL(string: lugar.mapa) {
                                 UIApplication.shared.open(url)
                             }
-                            
                         }) {
                             HStack {
                                 Image(systemName: "map.fill")
@@ -1180,10 +1197,31 @@ struct DetalleLugar: View {
                     .cornerRadius(25)
                     .padding(.horizontal)
                 }
+                .padding(.bottom, 30)
             }
         }
         .navigationTitle("Detalle")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbarBackground(
+            Color(red: 0.18, green: 0.45, blue: 0.25),
+            for: .navigationBar
+        )
+        .toolbarBackground(.visible, for: .navigationBar)
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button(action: {
+                    dismiss()
+                }) {
+                    HStack {
+                        Image(systemName: "chevron.left")
+                        Text("Regresar")
+                    }
+                    .foregroundColor(.white)
+                    .fontWeight(.semibold)
+                }
+            }
+        }
     }
 }
-

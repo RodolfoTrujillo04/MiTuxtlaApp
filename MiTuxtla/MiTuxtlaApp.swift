@@ -1,5 +1,6 @@
 import SwiftUI
 import FirebaseCore
+import FirebaseAuth
 
 class AppDelegate: NSObject, UIApplicationDelegate {
 
@@ -9,7 +10,6 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     ) -> Bool {
 
         FirebaseApp.configure()
-
         return true
     }
 }
@@ -17,13 +17,17 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 @main
 struct MiTuxtlaApp: App {
 
-    // 🔥 ESTA LÍNEA FALTABA
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
+    @AppStorage("estaLogeado") var estaLogeado = false
 
     var body: some Scene {
-
         WindowGroup {
-            Inicio()
+            if estaLogeado || Auth.auth().currentUser != nil {
+                Principal()
+            } else {
+                Inicio()
+            }
         }
+        .environment(\.locale, Locale(identifier: "es"))
     }
 }

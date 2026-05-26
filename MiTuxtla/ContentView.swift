@@ -5,95 +5,105 @@ import FirebaseAuth
 
 
 struct Inicio: View {
+    
     @State private var irSegundaVista = false
+    @State private var irAdmin = false
     
     var body: some View {
-        NavigationStack{
+        NavigationStack {
             
-       
-        ZStack {
-            // Fondo verde
-            Color(red: 0.18, green: 0.45, blue: 0.25)
-                .ignoresSafeArea()
-            
-            Circle()
-                .fill(Color.white.opacity(0.08))
-                .frame(width: 150, height: 150)
-                .offset(x: -190, y: -400)
-            
-            Circle()
-                .fill(Color.white.opacity(0.06))
-                .frame(width: 300, height: 300)
-                .offset(x: 150, y: 360)
-            
-            VStack(spacing: 20) {
+            ZStack {
+                Color(red: 0.18, green: 0.45, blue: 0.25)
+                    .ignoresSafeArea()
                 
-                Spacer()
+                Circle()
+                    .fill(Color.white.opacity(0.08))
+                    .frame(width: 150, height: 150)
+                    .offset(x: -190, y: -400)
                 
-                // Logo
-                Image("logo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 200, height: 200)
-                    .clipShape(RoundedRectangle(cornerRadius: 15))
+                Circle()
+                    .fill(Color.white.opacity(0.06))
+                    .frame(width: 300, height: 300)
+                    .offset(x: 150, y: 360)
+                
+                VStack(spacing: 20) {
                     
-                
-                // Título
-                Text("MI TUXTLA")
-                    .font(.system(size: 45))
+                    Spacer()
+                    
+                    Image("logo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 200, height: 200)
+                        .clipShape(RoundedRectangle(cornerRadius: 15))
+                    
+                    Text("MI TUXTLA")
+                        .font(.system(size: 45))
+                        .fontWeight(.bold)
+                        .foregroundColor(.white)
+                    
+                    Text("Chiapas · México")
+                        .foregroundColor(.white.opacity(0.8))
+                        .font(.system(size: 22))
+                    
+                    Spacer()
+                    
+                    Text("Descubre tu ciudad como nunca antes la habías visto")
+                        .foregroundColor(.white.opacity(0.8))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 30)
+                        .font(.system(size: 27))
+                    
+                    Spacer()
+                    
+                    Button("Comenzar a Explorar") {
+                        irSegundaVista = true
+                    }
                     .fontWeight(.bold)
                     .foregroundColor(.white)
+                    .frame(maxWidth: .maximum(50, 300))
+                    .padding()
+                    .background(Color.orange)
+                    .cornerRadius(15)
+                    .font(.system(size: 25))
                     
-                // Subtítulo
-                Text("Chiapas · México")
-                    .foregroundColor(.white.opacity(0.8))
-                    .font(.system(size: 22))
-                
-                Spacer()
-                
-                // Descripción
-                Text("Descubre tu ciudad como nunca antes la habías visto")
-                    .foregroundColor(.white.opacity(0.8))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 30)
-                    .font(.system(size: 27))
-                Spacer()
-                
-                // Botón principal
-
-                Button("Comenzar a Explorar") {
-                    irSegundaVista = true// 👈 aquí navega
-                }
-                .fontWeight(.bold)
-                .foregroundColor(.white)
-                .frame(maxWidth: .maximum(50, 300))
-                .padding()
-                .background(Color.orange)
-                .cornerRadius(15)
-                .font(.system(size: 25))
-                
-                NavigationLink("",destination: ContentView(),isActive: $irSegundaVista)
-                    .hidden()
-                
-                
-
-                // Texto secundario
-                NavigationLink(destination: CrearCuenta()) {
-                    Text("Crear una cuenta")
+                    Button(action: {
+                        irAdmin = true
+                    }) {
+                        HStack {
+                            Image(systemName: "lock.shield.fill")
+                            Text("Entrar como admin")
+                        }
+                        .font(.system(size: 15))
+                        .fontWeight(.bold)
                         .foregroundColor(.white)
-                        .underline()
-                        .font(.system(size: 20))
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 10)
+                        .background(Color.black.opacity(0.35))
+                        .cornerRadius(15)
+                    }
+                    
+                    NavigationLink("", destination: ContentView(), isActive: $irSegundaVista)
+                        .hidden()
+                    
+                    NavigationLink("", destination: AdminLoginView(), isActive: $irAdmin)
+                        .hidden()
+                    
+                    NavigationLink(destination: CrearCuenta()) {
+                        Text("Crear una cuenta")
+                            .foregroundColor(.white)
+                            .underline()
+                            .font(.system(size: 20))
+                    }
+                    
+                    Spacer()
                 }
-                
-                Spacer()
             }
         }
-    }
         .tint(.white)
-        
+    }
 }
 
-}
+
     
 struct CrearCuenta: View {
     
@@ -647,15 +657,22 @@ struct Principal: View {
                     }
                     .tag(2)
                 
+                AdminLoginView()
+                    .tabItem {
+                        Image(systemName: "lock.shield.fill")
+                        Text("Admin")
+                    }
+                    .tag(3)
+                
                 Text("Cerrando sesión...")
                     .tabItem {
                         Image(systemName: "rectangle.portrait.and.arrow.right")
                         Text("Salir")
                     }
-                    .tag(3)
+                    .tag(4)
             }
             .onChange(of: selectedTab) { newValue in
-                if newValue == 3 {
+                if newValue == 4 {
                     cerrarSesion()
                 }
             }
